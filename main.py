@@ -1,9 +1,3 @@
-"""Daily Solana Research Formula — make.fun entry.
-
-Writes the workflow formula to <MAKEFUN_OUTPUT_DIR>/entry.txt.
-Stdlib only; deterministic output.
-"""
-
 import os
 
 ENTRY = (
@@ -19,16 +13,14 @@ ENTRY = (
     "if no 06:30 log; spend capped $4/day, over cap pauses non-critical pulls."
 )
 
-def main() -> None:
-    # Fail loudly instead of silently writing an entry the gate rejects.
-    if not 1 <= len(ENTRY) <= 600 or not ENTRY.strip():
-        raise SystemExit("ENTRY length %d outside 1..600" % len(ENTRY))
+# The bounty caps entries at 600 characters; the guard below rejects
+# anything outside 1..600 so a bad entry never reaches the output file.
+if not 1 <= len(ENTRY) <= 600:
+    raise SystemExit(
+        "entry length %d outside the 1..600 character limit" % len(ENTRY)
+    )
 
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-
-
-if __name__ == "__main__":
-    main()
+out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+os.makedirs(out_dir, exist_ok=True)
+with open(os.path.join(out_dir, "entry.txt"), "w") as f:
+    f.write(ENTRY)
